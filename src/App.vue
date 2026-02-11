@@ -12,8 +12,8 @@ import { ref } from "vue";
 import InputView from "./components/input.vue";
 import LyricsAnalysis from "./components/lyrics-analysis.vue";
 import { fetchEventSource } from "@microsoft/fetch-event-source";
-import { createJsonBrook } from "json-brook";
 import CryptoJS from "crypto-js";
+import { repairAndParsePartialJson } from "./util/json.js";
 
 // 状态管理
 const showInput = ref(true);
@@ -71,7 +71,7 @@ const handleSubmit = async (lyrics) => {
     });
     let text = await response.json();
 
-    lines = text.map((item) => item.join(","));
+    lines = text.map((item) => item.join("；"));
 
     // 计算批次
     let batches = Math.ceil(lines.length / 3);
@@ -120,7 +120,7 @@ const processBatch = async (lyrics, allResults) => {
   console.log("lyrics = ", lyrics);
 
   return new Promise((resolve, reject) => {
-    const parser = createJsonBrook();
+    let str = "";
 
     fetchEventSource("https://www.qiuye.asia/chat", {
       method: "POST",
@@ -137,7 +137,7 @@ const processBatch = async (lyrics, allResults) => {
         if (event.data.includes("[DONE]")) {
           // 流结束，解析最终结果
           try {
-            const resp = parser.getCurrent();
+            const resp = repairAndParsePartialJson(str);
             if (resp && Array.isArray(resp)) {
               allResults.push(...resp);
             }
@@ -145,20 +145,16 @@ const processBatch = async (lyrics, allResults) => {
             console.error("Error parsing final result:", e);
           }
 
-          console.log("resolve === ", event.data);
-
           return;
         }
 
         // 处理接收到的数据
         const chunk = event.data.replaceAll("\n", "");
 
-        try {
-          for (const char of chunk) {
-            parser.write(char);
-          }
+        str += chunk;
 
-          const resp = parser.getCurrent();
+        try {
+          const resp = repairAndParsePartialJson(str);
           if (resp && Array.isArray(resp)) {
             // 所有批次处理完成后，更新状态并显示结果
             currentLyricsData.value = [...allResults, ...resp];
@@ -175,6 +171,9 @@ const processBatch = async (lyrics, allResults) => {
             }
           }
         } catch (e) {
+          console.log("event.data === ", event.data);
+          console.log("str === ", str);
+
           // 解析失败，继续接收数据
           console.log("e = ", e);
         }
