@@ -1,0 +1,23 @@
+{
+  "name": "wuta",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@microsoft/fetch-event-source": "^2.0.1",
+    "crypto-js": "^4.2.0",
+    "json-brook": "^0.0.4",
+    "partial-json": "^0.1.7",
+    "stream-json": "^1.9.1",
+    "vue": "^3.5.25"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.2",
+    "vite": "^7.3.1"
+  }
+}
