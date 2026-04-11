@@ -58,8 +58,8 @@ const handleSubmit = async (lyrics) => {
     // 设置loading状态
     isLoading.value = true;
 
-    // 创建 POST 请求到 https://www.qiuye.asia/analysis
-    const response = await fetch("https://www.qiuye.asia/analysis", {
+    // 创建 POST 请求到 https://www.yantong.online/analysis
+    const response = await fetch("https://www.yantong.online/analysis", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -122,7 +122,7 @@ const processBatch = async (lyrics, allResults) => {
   return new Promise((resolve, reject) => {
     let str = "";
 
-    fetchEventSource("https://www.qiuye.asia/chat", {
+    fetchEventSource("https://www.yantong.online/chat", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

@@ -74,8 +74,20 @@
                 stroke-linejoin="round"
                 class="spinner-icon"
               >
-                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle>
-                <path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-width="4" fill="none"></path>
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                  fill="none"
+                ></circle>
+                <path
+                  d="M12 2a10 10 0 0 1 10 10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                  fill="none"
+                ></path>
               </svg>
             </span>
             <span v-else class="button-icon">
@@ -95,8 +107,35 @@
                 ></path>
               </svg>
             </span>
-            <span class="button-text">{{ isLoading ? '分析中...' : '分析歌词' }}</span>
+            <span class="button-text">{{
+              isLoading ? "分析中..." : "分析歌词"
+            }}</span>
             <span v-if="!isLoading" class="button-arrow">→</span>
+          </button>
+          <button
+            class="import-button"
+            @click="showImportModal = true"
+            :disabled="isLoading"
+            :class="{ 'is-disabled': isLoading }"
+          >
+            <span class="button-icon">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+            </span>
+            <span class="button-text">导入结果</span>
           </button>
         </div>
       </div>
@@ -108,6 +147,75 @@
         <p class="footer-text">支持日语平假名、片假名和汉字输入</p>
       </div>
     </footer>
+
+    <!-- 导入弹出框 -->
+    <div
+      v-if="showImportModal"
+      class="modal-overlay"
+      @click="showImportModal = false"
+    >
+      <div class="modal-container" @click.stop>
+        <div class="modal-header">
+          <h3 class="modal-title">导入分析结果</h3>
+          <button class="modal-close" @click="showImportModal = false">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">MD5 值</label>
+            <input
+              v-model="importData.md5"
+              type="text"
+              class="form-input"
+              placeholder="请输入歌词的 MD5 值"
+              aria-label="MD5输入"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label">JSON 数据</label>
+            <textarea
+              v-model="importData.json"
+              class="form-textarea"
+              placeholder="请输入分析结果的 JSON 数据"
+              rows="10"
+              aria-label="JSON输入"
+            ></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button
+            class="modal-button cancel-button"
+            @click="showImportModal = false"
+          >
+            取消
+          </button>
+          <button
+            class="modal-button import-action-button"
+            @click="handleImport"
+            :disabled="!importData.md5.trim() || !importData.json.trim()"
+            :class="{
+              'is-disabled': !importData.md5.trim() || !importData.json.trim(),
+            }"
+          >
+            导入
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -116,79 +224,40 @@ import { ref, defineEmits, defineProps } from "vue";
 
 const emit = defineEmits(["submit"]);
 const props = defineProps(["isLoading"]);
-const lyrics = ref(`たったひとつのハートで
-守（まも）りたいんだ きみを
-凭着一颗心 就想保护你
-逢（あ）えてよかった きみでよかった
-能遇见你真好 那个人是你真好
-ぼくの大事（だいじ）な人（ひと）が
-你是我最重要的人
-きみがすぐそばにいてくれる
-你在我的身边
-それだけで顽张（がんば）れる
-单凭这一点就能让我勇气十足
-ぼくの淋（さび）しさを吸（す）い込（こ）んで
-你把我的悲伤全部吸走
-微笑（ほほえ）みにしてくれる
-然后回报微笑给我
-弱（よわ）いココロは急（きゅう）に 迷路（めいろ）になって
-脆弱的内心虽然时常迷路
-ぼくの気持（きも）ち 惑（まど）わすけど
-虽然心情时常会感到怀疑
-たったひとつのハートで
-见（み）つめたいんだ 梦（ゆめ）を
-凭着一颗心 就想追求梦
-运命（うんめい）なんか体当（たいあた）たりして
-きっと変（か）えられる
-只要相信 命运一定会改变
-たったひとつのハートで
-信（しん）じたいんだ いつも
-凭着一颗心 永远都相信
-逢（あ）えてよかった きみでよかった
-能遇见你真好 那个人是你真好
-ぼくを待（ま）ってた人（ひと）が
-你是我等待的人
-きみが落（お）ち込（こ）んでメゲてたら
-你受挫而沮丧的时候
-全力（ぜんりょく）で支（ささ）えるよ
-会全力支持你
-今（いま）のぼくにしかできないこと
-现在的我所无法完成的事
-あきらめず积（つ）み重（かさ）ね
-绝对不会因此放弃
-そしてココロの旅（たび）が 友（とも）达よりも
-然而心的旅程　两个人一起
-もっと强（つよ）いふたりにする
-要比朋友们 还要更坚强
-ずっとひとつのハートで
-约束（やくそく）するよ きみに
-要比朋友们 还要更坚强
-きみの心（こころ）の痛（いた）みはみんな
-你心中的痛就是所有人
-ぼくの痛（いた）みだよ
-就是我的痛
-たったひとつのハートで
-抱（だ）きしめたいよ きみを
-凭着一颗心 就想拥抱你
-逢（あ）えてよかった きみでよかった
-能遇见你真好 那个人是你真好
-ぼくの大事（だいじ）な人（ひと）が
-你是我最重要的人
-运命（うんめい）なんか体当（たいあた）たりして
-きっと変（か）えられる
-命运之类的事 一定能改变
-たったひとつのハートで
-守（まも）りたいんだ きみを
-凭着一颗心 就想保护你
-逢（あ）えてよかった きみでよかった
-能遇见你真好 那个人是你真好
-ぼくの大事（だいじ）な人（ひと）が
-你是我最重要的`);
+const lyrics = ref(``);
+const showImportModal = ref(false);
+const importData = ref({
+  md5: "",
+  json: "",
+});
 
 const handleSubmit = () => {
   if (lyrics.value.trim()) {
     // 提交歌词数据到父组件
     emit("submit", lyrics.value);
+  }
+};
+
+const handleImport = () => {
+  if (importData.value.md5.trim() && importData.value.json.trim()) {
+    try {
+      // 验证JSON格式
+      JSON.parse(importData.value.json);
+      // 存储到localStorage
+      localStorage.setItem(
+        `lyrics_analysis_${importData.value.md5}`,
+        importData.value.json,
+      );
+      // 关闭弹出框并重置表单
+      showImportModal.value = false;
+      importData.value = {
+        md5: "",
+        json: "",
+      };
+    } catch (error) {
+      // 提示JSON格式错误
+      alert("JSON格式错误，请检查输入！");
+    }
   }
 };
 </script>
@@ -350,7 +419,9 @@ const handleSubmit = () => {
 .button-section {
   display: flex;
   justify-content: center;
+  gap: 20px;
   animation: fadeInUp 0.8s ease-out 0.6s both;
+  flex-wrap: wrap;
 }
 
 .submit-button {
@@ -572,8 +643,271 @@ const handleSubmit = () => {
   outline-offset: 2px;
 }
 
+/* 导入按钮样式 */
+.import-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: #f5f5f5;
+  color: #171717;
+  font-size: 1.2rem;
+  font-weight: 600;
+  padding: 20px 50px;
+  border: 1px solid #e5e5e5;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  min-width: 240px;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.import-button:hover:not(.is-disabled) {
+  background: #e5e5e5;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  transform: translateY(-4px);
+}
+
+.import-button:active:not(.is-disabled) {
+  transform: translateY(0);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.import-button.is-disabled {
+  background: #f5f5f5;
+  color: #999999;
+  cursor: not-allowed;
+  box-shadow: none;
+  border: 1px solid #e5e5e5;
+}
+
+.import-button:focus {
+  outline: 2px solid #d4af37;
+  outline-offset: 2px;
+}
+
 .lyrics-input:focus {
   outline: 2px solid #d4af37;
   outline-offset: 2px;
+}
+
+/* 弹出框样式 */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.3s ease;
+}
+
+.modal-container {
+  background: #ffffff;
+  border-radius: 24px;
+  padding: 40px;
+  width: 90%;
+  max-width: 800px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  animation: fadeInUp 0.3s ease;
+  position: relative;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.modal-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #171717;
+  margin: 0;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #404040;
+  padding: 8px;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-close:hover {
+  background: #f5f5f5;
+  color: #171717;
+}
+
+.modal-body {
+  margin-bottom: 32px;
+}
+
+.form-group {
+  margin-bottom: 24px;
+}
+
+.form-label {
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #171717;
+  margin-bottom: 8px;
+}
+
+.form-input {
+  width: 100%;
+  padding: 16px;
+  font-size: 1rem;
+  border: 2px solid #e5e5e5;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  font-family: "Inter", sans-serif;
+  background: #ffffff;
+  color: #171717;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: #d4af37;
+  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.1);
+}
+
+.form-textarea {
+  width: 100%;
+  padding: 16px;
+  font-size: 1rem;
+  line-height: 1.5;
+  border: 2px solid #e5e5e5;
+  border-radius: 12px;
+  resize: vertical;
+  font-family: "Inter", sans-serif;
+  transition: all 0.3s ease;
+  background: #ffffff;
+  color: #171717;
+  min-height: 200px;
+}
+
+.form-textarea:focus {
+  outline: none;
+  border-color: #d4af37;
+  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.1);
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e5e5;
+}
+
+.modal-button {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 120px;
+  text-align: center;
+}
+
+.cancel-button {
+  background: #f5f5f5;
+  color: #404040;
+  border: 1px solid #e5e5e5;
+}
+
+.cancel-button:hover {
+  background: #e5e5e5;
+  color: #171717;
+}
+
+.import-action-button {
+  background: #d4af37;
+  color: #171717;
+  box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+}
+
+.import-action-button:hover:not(.is-disabled) {
+  background: #c09a28;
+  box-shadow: 0 8px 20px rgba(212, 175, 55, 0.4);
+  transform: translateY(-2px);
+}
+
+.import-action-button.is-disabled {
+  background: #f5f5f5;
+  color: #999999;
+  cursor: not-allowed;
+  box-shadow: none;
+  border: 1px solid #e5e5e5;
+}
+
+/* 弹出框动画 */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 响应式设计 - 弹出框 */
+@media (max-width: 768px) {
+  .modal-container {
+    padding: 32px;
+    width: 95%;
+  }
+
+  .modal-header {
+    margin-bottom: 24px;
+  }
+
+  .modal-title {
+    font-size: 1.3rem;
+  }
+
+  .form-input,
+  .form-textarea {
+    padding: 14px;
+  }
+
+  .modal-footer {
+    flex-direction: column;
+  }
+
+  .modal-button {
+    width: 100%;
+  }
+
+  .button-section {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .submit-button,
+  .import-button {
+    width: 100%;
+    max-width: 300px;
+  }
 }
 </style>
